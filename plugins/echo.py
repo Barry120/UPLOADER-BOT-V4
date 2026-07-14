@@ -42,7 +42,7 @@ async def echo(bot, update):
                 quote=True
             )
         except Exception as error:
-            print(error)
+            logger.error("Failed to forward message to log channel: %s", error)
     if not update.from_user:
         return await update.reply_text("I don't know about you sar :(")
     await add_user_to_database(bot, update)
@@ -157,7 +157,19 @@ async def echo(bot, update):
         x_reponse = t_response
         if "\n" in x_reponse:
             x_reponse, _ = x_reponse.split("\n")
-        response_json = json.loads(x_reponse)
+        try:
+            response_json = json.loads(x_reponse)
+        except (json.JSONDecodeError, ValueError) as error:
+            logger.error("Failed to parse yt-dlp response: %s", error)
+            await chk.delete()
+            await bot.send_message(
+                chat_id=update.chat.id,
+                text=Translation.NO_VOID_FORMAT_FOUND.format(str(error)),
+                reply_to_message_id=update.id,
+                parse_mode=enums.ParseMode.HTML,
+                disable_web_page_preview=True
+            )
+            return False
         randem = random_char(5)
         save_ytdl_json_path = Config.DOWNLOAD_LOCATION + \
             "/" + str(update.from_user.id) + f'{randem}' + ".json"
