@@ -40,6 +40,6 @@ def DownLoadFile(url, file_name, chunk_size, client, ud_type, message_id, chat_i
                                 humanbytes(total_size)
                             )
                         )
-                    except:
-                        pass
+                    except Exception as e:
+                        logger.warning("Failed to update download progress: %s", e)
     return file_name

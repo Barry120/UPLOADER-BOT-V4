@@ -88,7 +88,7 @@ async def ddl_call_back(bot, update):
                 update.id,
                 c_time
             )
-        except asyncio.TimeOutError:
+        except asyncio.TimeoutError:
             await update.message.edit_caption(
                 caption=Translation.SLOW_URL_DECED,
                 parse_mode=enums.ParseMode.HTML
@@ -194,8 +194,8 @@ async def ddl_call_back(bot, update):
             try:
                 os.remove(download_directory)
                 os.remove(thumb_image_path)
-            except:
-                pass
+            except OSError as e:
+                logger.warning("Failed to clean up temporary files: %s", e)
             time_taken_for_download = (end_one - start).seconds
             time_taken_for_upload = (end_two - end_one).seconds
             await update.message.edit_caption(

@@ -69,14 +69,14 @@ async def delete_thumbnail(bot, update):
         return
 
     download_location = os.path.join(
-        DOWNLOAD_LOCATION,
+        Config.DOWNLOAD_LOCATION,
         str(update.from_user.id)
     )
     try:
         os.remove(download_location + ".jpg")
         # os.remove(download_location + ".json")
-    except:
-        pass
+    except OSError as e:
+        logger.warning("Failed to remove thumbnail file: %s", e)
     await bot.send_message(
         chat_id=update.chat.id,
         text=Translation.DEL_ETED_CUSTOM_THUMB_NAIL,
